@@ -1,57 +1,34 @@
+"""Gera a configuração do Streamlit sem gravar a chave da API."""
+
+from __future__ import annotations
+
 import os
-import toml
+from pathlib import Path
 
-def criar_secrets_toml(api_key):
-    home = os.path.expanduser("~")
-    pasta_streamlit = os.path.join(home, ".streamlit")
-    os.makedirs(pasta_streamlit, exist_ok=True)
+STREAMLIT_CONFIG = """\
+[server]
+maxUploadSize = 1000
+headless = true
+address = "0.0.0.0"
+port = 8501
 
-    caminho_secrets = os.path.join(pasta_streamlit, "secrets.toml")
-
-    dados = {}
-    if os.path.exists(caminho_secrets):
-        with open(caminho_secrets, "r", encoding="utf-8") as f:
-            dados = toml.load(f)
-
-    dados["GEMINI_API_KEY"] = api_key
-
-    with open(caminho_secrets, "w", encoding="utf-8") as f:
-        toml.dump(dados, f)
-
-    print(f"✅ Chave adicionada com sucesso em {caminho_secrets}.")
+[browser]
+gatherUsageStats = false
+"""
 
 
-def configurar_max_upload(tamanho_mb=1000):
-    home = os.path.expanduser("~")
-    pasta_streamlit = os.path.join(home, ".streamlit")
-    os.makedirs(pasta_streamlit, exist_ok=True)
-
-    config_path = os.path.join(pasta_streamlit, "config.toml")
-
-    dados = {}
-    if os.path.exists(config_path):
-        with open(config_path, "r", encoding="utf-8") as f:
-            dados = toml.load(f)
-
-    if "server" not in dados:
-        dados["server"] = {}
-
-    dados["server"]["maxUploadSize"] = tamanho_mb
-
-    with open(config_path, "w", encoding="utf-8") as f:
-        toml.dump(dados, f)
-
-    print(f"✅ Tamanho máximo de upload ajustado para {tamanho_mb}MB em {config_path}.")
+def write_streamlit_config(destination: Path) -> Path:
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(STREAMLIT_CONFIG, encoding="utf-8")
+    return destination
 
 
-# ===================== EXECUÇÃO =====================
+def main() -> None:
+    if os.getenv("GEMINI_API_KEY"):
+        print("GEMINI_API_KEY foi detectada e ignorada. A chave não será gravada.")
+    path = write_streamlit_config(Path(".streamlit") / "config.toml")
+    print(f"Configuração gravada em {path}. Nenhum segredo foi armazenado.")
+
 
 if __name__ == "__main__":
-    chave = os.getenv("GEMINI_API_KEY")
-    if not chave:
-        print("❌ Variável de ambiente GEMINI_API_KEY não encontrada. Abortando.")
-        exit(1)
-
-    criar_secrets_toml(chave)
-    configurar_max_upload()
-    print("🎉 Configuração concluída com sucesso!")
+    main()
