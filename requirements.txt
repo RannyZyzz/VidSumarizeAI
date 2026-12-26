@@ -2,7 +2,7 @@
 # Instale antes, pelo índice CPU, torch==2.16.0+cpu e torchaudio==2.11.1+cpu.
 # Eles ficam de fora deste arquivo para o pip não trocá-los pelo wheel CUDA.
 # O passo a passo está no README, na seção "Rodar localmente".
-streamlit==1.68.0
+streamlit==1.69.0
 google-genai==3.12.0
 imageio-ffmpeg==0.8.2
 openai-whisper==20250625
